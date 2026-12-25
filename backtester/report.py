@@ -24,7 +24,7 @@ def results_table(summaries, titles):
     return lines
 
 
-def key_facts(gaps, beaten, tuned, titles):
+def key_facts(gaps, beaten, tuned, coverage, titles):
     lines = []
     for period, gap in gaps.items():
         lines.append(
@@ -39,6 +39,11 @@ def key_facts(gaps, beaten, tuned, titles):
     lines.append(
         f"- **Best training settings** (top and bottom {first['fraction']:.0%}, "
         f"trading every {first['rebalance_months']} months): honest Sharpe {results}."
+    )
+    lines.append(
+        f"- **Data:** {coverage['in_universe'].iloc[0]} companies chosen, {coverage['has_price'].min()} to "
+        f"{coverage['has_price'].max()} with prices, {coverage['usable'].min()} to {coverage['usable'].max()} "
+        f"usable each year."
     )
     return lines
 

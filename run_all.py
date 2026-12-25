@@ -39,9 +39,11 @@ def load_data(config):
 
 
 def report_quality(universe, facts, scores, prices, config):
-    save(quality.coverage_by_year(universe, facts, scores, prices, config["signal"]), "coverage", index=False)
+    coverage = quality.coverage_by_year(universe, facts, scores, prices, config["signal"])
+    save(coverage, "coverage", index=False)
     save(quality.restatements(facts), "restatements", index=False)
     save(quality.filing_delay(facts).describe().to_frame("days_from_year_end_to_filing"), "filing_delay")
+    return coverage
 
 
 def run_period(name, versions, prices, benchmark, start, end, config):
@@ -80,7 +82,7 @@ def check_tuned_settings(best, versions, prices, periods, config):
     return table
 
 
-def write_report(results, tuned, periods):
+def write_report(results, tuned, coverage, periods):
     """Charts and README. `results` has one entry per period."""
     titles = {name: f"{start.year}\u2013{end.year}" for name, (start, end) in periods.items()}
 
@@ -91,7 +93,7 @@ def write_report(results, tuned, periods):
     charts.plot_growth(pick("daily"), titles, RESULTS / "growth.png")
     charts.plot_random(pick("random"), honest, titles, RESULTS / "random_signals.png")
     lines = report.results_table(pick("summary"), titles)
-    lines += [""] + report.key_facts(pick("gap"), pick("beaten"), tuned, titles)
+    lines += [""] + report.key_facts(pick("gap"), pick("beaten"), tuned, coverage, titles)
     report.update_readme(lines)
 
 
@@ -108,7 +110,7 @@ def main():
         "point_in_time": build_signal_table(facts, companies, signal_dates, config["signal"]),
         "cheating": build_signal_table(make_cheating_facts(facts), companies, signal_dates, config["signal"]),
     }
-    report_quality(universe, facts, versions["point_in_time"], prices, config)
+    coverage = report_quality(universe, facts, versions["point_in_time"], prices, config)
 
     grid = experiment.try_settings(versions["point_in_time"], prices, dates["start"], dates["train_end"], config)
     save(grid, "settings_grid", index=False)
@@ -122,7 +124,7 @@ def main():
         results[name] = run_period(name, versions, prices, benchmark, start, end, config)
     tuned = check_tuned_settings(grid.iloc[0], versions, prices, periods, config)
     if not train_only:
-        write_report(results, tuned, periods)
+        write_report(results, tuned, coverage, periods)
 
 
 if __name__ == "__main__":

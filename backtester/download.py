@@ -78,6 +78,9 @@ def get_prices(tickers, start, end):
     day_after_end = pd.Timestamp(end) + pd.Timedelta(days=1)  # yfinance excludes the end date
     data = yf.download(tickers, start=start, end=day_after_end, auto_adjust=False, progress=False)
     prices = data["Adj Close"].reindex(columns=tickers)
+    failed = list(prices.columns[prices.isna().all()])
+    if failed:
+        raise RuntimeError(f"No prices for {failed}. Yahoo sometimes fails; run it again.")
     path.parent.mkdir(parents=True, exist_ok=True)
     prices.to_parquet(path)
     return prices

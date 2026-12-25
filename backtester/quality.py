@@ -17,7 +17,7 @@ def coverage_by_year(universe, facts, scores, prices, signal):
         has_signal = scores.loc[date].dropna().index
         priced = prices.loc[date].dropna().index
         usable = [c for c in has_signal if c in priced]
-        direct = [c for c in usable if uses_main_field(facts, c, main_field, date)]
+        direct = [c for c in usable if uses_first_formula(facts, c, main_field, signal["denominator"], date)]
         rows.append({
             "year": year,
             "in_universe": len(universe),
@@ -30,11 +30,11 @@ def coverage_by_year(universe, facts, scores, prices, signal):
     return pd.DataFrame(rows)
 
 
-def uses_main_field(facts, company, field, date):
+def uses_first_formula(facts, company, field, denominator, date):
     """True if the first formula was used, not the fallback."""
-    assets = get_value_as_of(facts, company, "total_assets", date)
-    main = get_value_as_of(facts, company, field, date)
-    return main is not None and main["period_end"] == assets["period_end"]
+    top = get_value_as_of(facts, company, field, date)
+    bottom = get_value_as_of(facts, company, denominator, date)
+    return top is not None and top["period_end"] == bottom["period_end"]
 
 
 def restatements(facts):
@@ -60,11 +60,3 @@ def filing_delay(facts):
     delay = (first["filed"] - first["period_end"]).dt.days
     return delay[delay < 366]  # the first XBRL filing also contains older years
 
-
-def formula_gaps(facts):
-    """Where both formulas are available, how far apart are they?"""
-    wide = facts.pivot_table(index=["company", "period_end", "accession"], columns="field", values="value")
-    wide = wide.dropna(subset=["gross_profit", "revenue", "cost_of_revenue"])
-    fallback = wide["revenue"] - wide["cost_of_revenue"]
-    gap = (fallback / wide["gross_profit"] - 1).abs()
-    return gap.sort_values(ascending=False)
