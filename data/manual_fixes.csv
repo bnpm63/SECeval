@@ -1,0 +1,20 @@
+cik,action,name,ticker,successor_cik,reason
+1234308,exclude,,,,Subsidiary of DirecTV with no shares of its own
+4515,exclude,,,,Subsidiary of AMR with no shares of its own
+81061,exclude,,,,Publix shares do not trade on an exchange
+1288776,successor,Google / Alphabet,GOOGL,1652044,Holding company created in 2015
+1001039,successor,Walt Disney,DIS,1744489,New SEC number after buying 21st Century Fox in 2019
+64670,successor,Medtronic,MDT,1613103,New SEC number after buying Covidien in 2015
+1144519,successor,Bunge,BG,1996862,Moved to Switzerland in 2023
+96021,successor,Sysco,SYY,2134688,Holding company created in 2026
+108772,successor,Xerox,XRX,1770450,Holding company created in 2019
+23082,successor,Computer Sciences / DXC,DXC,1688568,Merged into DXC in 2017; Yahoo history before that is Computer Sciences
+53669,no_price,Johnson Controls (before 2016),,,Yahoo history for JCI before 2016 is Tyco's
+6201,no_price,AMR (American Airlines),,,Yahoo history for AAL before 2013 is US Airways'
+30554,no_price,DuPont (before 2017),,,Yahoo history for DD before 2017 is Dow Chemical's
+29915,no_price,Dow Chemical (before 2017),,,Merged with DuPont in 2017 then split in three; no single clean history
+1166126,no_price,J.C. Penney,,,No longer listed
+1105705,no_price,Time Warner,,,No longer listed
+1377013,no_price,Time Warner Cable,,,No longer listed
+1308161,no_price,News Corp / 21st Century Fox,,,No longer listed
+84129,no_price,Rite Aid,,,No longer listed

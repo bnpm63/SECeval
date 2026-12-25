@@ -1,0 +1,64 @@
+# Every setting lives here. To test a new signal, copy this file and change "fields" and "signal".
+
+dates:
+  universe: 2012-01-01     # companies are chosen using filings made before this day
+  start: 2012-01-01
+  train_end: 2018-12-31    # settings are chosen on data up to here
+  test_start: 2019-01-01   # used once, after the settings were frozen
+  end: 2026-11-30
+
+universe:
+  size: 120                # largest by revenue; some no longer have prices, leaving about 100
+
+# Companies use different XBRL tags for the same thing. Within one filing we take the
+# largest of: each tag in "tags" (meant to be a total) and the sum of the tags in "parts".
+fields:
+  total_assets:
+    period: instant        # measured on one day
+    tags: [Assets]
+  gross_profit:
+    period: year           # measured over a full fiscal year
+    tags: [GrossProfit]
+  revenue:
+    period: year
+    tags:
+      - Revenues
+      - SalesRevenueNet
+      - RevenueFromContractWithCustomerExcludingAssessedTax
+      - RevenueFromContractWithCustomerIncludingAssessedTax
+      - RegulatedAndUnregulatedOperatingRevenue
+      - UtilityRevenue
+      - RevenueMineralSales
+    parts: [SalesRevenueGoodsNet, SalesRevenueServicesNet]
+  cost_of_revenue:
+    period: year
+    tags:
+      - CostOfRevenue
+      - CostOfGoodsAndServicesSold
+      - CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization
+    parts: [CostOfGoodsSold, CostOfServices]
+
+signal:
+  name: gross_profitability
+  # Each option is a sum of fields times a weight. The first option with data wins.
+  numerator_options:
+    - {gross_profit: 1}
+    - {revenue: 1, cost_of_revenue: -1}
+  denominator: total_assets
+  max_age_days: 550        # ignore accounts whose period ended more than 18 months ago
+
+portfolio:
+  fraction: 0.20           # long the top 20%, short the bottom 20%
+  rebalance_months: 1
+  cost_bps: 10             # cost per dollar traded, in hundredths of a percent
+
+# Settings tried on the training years only. The best Sharpe ratio after costs wins.
+settings_to_try:
+  fraction: [0.10, 0.20, 0.30]
+  rebalance_months: [1, 3]
+
+random_signals:
+  count: 1000
+  seed: 42
+
+benchmark: SPY

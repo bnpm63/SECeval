@@ -1,0 +1,8 @@
+company,from_period,reason
+MUR,1900-01-01,"Tag covers purchased gas only, a few percent of total costs"
+OXY,1900-01-01,"Tag covers purchased commodities only"
+COP,1900-01-01,"Tag covers purchased commodities only"
+CVX,1900-01-01,"Tag covers purchased crude oil and products only"
+FDX,1900-01-01,"Tag covers about a quarter of total costs"
+ORCL,1900-01-01,"Tag covers about a tenth of total costs"
+CVS,2018-01-01,"Bought insurer Aetna; medical claims are not in the cost tag"

@@ -1,0 +1,4 @@
+,annual_return,volatility,sharpe,max_drawdown,annual_turnover,beta
+point_in_time,0.0802,0.1267,0.6720,-0.2756,2.6371,-0.1821
+cheating,0.0970,0.1256,0.8002,-0.2927,2.6452,-0.1936
+benchmark,0.1237,0.1283,0.9732,-0.1935,0.0000,1.0000
