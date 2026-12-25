@@ -14,6 +14,19 @@ month it buys the top 20% and shorts the bottom 20%, with equal weights and 10 b
 Every number in this section is written by `run_all.py`.
 
 <!-- RESULTS START -->
+| Period | Version | Annual return | Volatility | Sharpe | Max drawdown | Turnover per year | Beta to SPY |
+|---|---|--:|--:|--:|--:|--:|--:|
+| 2012–2018 | Point-in-time (honest) | 8.0% | 12.7% | 0.67 | -27.6% | 2.6x | -0.18 |
+| 2012–2018 | Cheating | 9.7% | 12.6% | 0.80 | -29.3% | 2.6x | -0.19 |
+| 2012–2018 | SPY | 12.4% | 12.8% | 0.97 | -19.3% | 0.0x | 1.00 |
+| 2019–2026 | Point-in-time (honest) | -11.6% | 19.0% | -0.55 | -75.8% | 3.5x | -0.16 |
+| 2019–2026 | Cheating | -11.2% | 19.6% | -0.51 | -75.4% | 3.5x | -0.19 |
+| 2019–2026 | SPY | 16.3% | 19.3% | 0.88 | -33.7% | 0.0x | 1.00 |
+
+- **2012–2018:** cheating added +1.5% per year (t-statistic 1.4; about 2 is needed to rule out luck). 33% of scores differed. The honest signal beat 96% of random signals.
+- **2019–2026:** cheating added +0.6% per year (t-statistic 0.4; about 2 is needed to rule out luck). 18% of scores differed. The honest signal beat 6% of random signals.
+- **Best training settings** (top and bottom 10%, trading every 3 months): honest Sharpe 0.77 in 2012–2018, -0.17 in 2019–2026.
+- **Data:** 120 companies chosen, 92 to 93 with prices, 62 to 74 usable each year.
 <!-- RESULTS END -->
 
 ![Growth of $1](results/growth.png)
