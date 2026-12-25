@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from backtester import experiment, quality
+from backtester import charts, experiment, quality, report
 from backtester.cheating import make_cheating_facts
 from backtester.clean import build_facts
 from backtester.config import load_config
@@ -60,6 +60,7 @@ def run_period(name, versions, prices, benchmark, start, end, config):
     pd.Series(sharpes, name="sharpe").to_csv(RESULTS / f"random_{name}.csv", index=False, float_format="%.4f")
     beaten = (sharpes < summary.loc["point_in_time", "sharpe"]).mean()
     print(f"\n{name}: the honest signal beats {beaten:.1%} of random signals")
+    return {"summary": summary, "daily": daily, "gap": gap, "random": sharpes, "beaten": beaten}
 
 
 def check_tuned_settings(best, versions, prices, periods, config):
@@ -74,7 +75,24 @@ def check_tuned_settings(best, versions, prices, periods, config):
         for version, scores in versions.items():
             daily, _ = experiment.backtest(scores, prices, start, end, **settings)
             rows.append({"period": name, "version": version, **settings, "sharpe": sharpe_ratio(daily["net"])})
-    save(pd.DataFrame(rows), "tuned_settings", index=False)
+    table = pd.DataFrame(rows)
+    save(table, "tuned_settings", index=False)
+    return table
+
+
+def write_report(results, tuned, periods):
+    """Charts and README. `results` has one entry per period."""
+    titles = {name: f"{start.year}\u2013{end.year}" for name, (start, end) in periods.items()}
+
+    def pick(key):
+        return {name: result[key] for name, result in results.items()}
+
+    honest = {name: s.loc["point_in_time", "sharpe"] for name, s in pick("summary").items()}
+    charts.plot_growth(pick("daily"), titles, RESULTS / "growth.png")
+    charts.plot_random(pick("random"), honest, titles, RESULTS / "random_signals.png")
+    lines = report.results_table(pick("summary"), titles)
+    lines += [""] + report.key_facts(pick("gap"), pick("beaten"), tuned, titles)
+    report.update_readme(lines)
 
 
 def main():
@@ -99,9 +117,12 @@ def main():
     if not train_only:
         periods["test"] = (dates["test_start"], dates["end"])
 
+    results = {}
     for name, (start, end) in periods.items():
-        run_period(name, versions, prices, benchmark, start, end, config)
-    check_tuned_settings(grid.iloc[0], versions, prices, periods, config)
+        results[name] = run_period(name, versions, prices, benchmark, start, end, config)
+    tuned = check_tuned_settings(grid.iloc[0], versions, prices, periods, config)
+    if not train_only:
+        write_report(results, tuned, periods)
 
 
 if __name__ == "__main__":
